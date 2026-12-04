@@ -17,6 +17,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -24,6 +27,65 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AlbumControllerIntegrationTests {
 
     private static final Integer TEST_ALBUM_ID = 9999;
+
+    @Test
+    @Transactional
+    @Sql("/album-summary-test.sql")
+    @WithMockUser(authorities = "ROLE_USER")
+    void albumCollectionReturnsOneAlbumPerPageAndCountsBothMatches() throws Exception {
+        mockMvc.perform(get("/api/albums")
+                        .param("title", "Fixture Album")
+                        .param("page", "0")
+                        .param("size", "1")
+                        .param("sort", "albumId"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].albumId").value(-602))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    @Transactional
+    @Sql("/album-summary-test.sql")
+    @WithMockUser(authorities = "ROLE_USER")
+    void userCanPageAlbumSummariesWithArtistNameAndTrackCount() throws Exception {
+        for (int page = 0; page < 2; page++) {
+            mockMvc.perform(get("/api/albums/summaries")
+                            .param("artistName", "sIx FiXtUrE")
+                            .param("sort", "albumId")
+                            .param("size", "1")
+                            .param("page", String.valueOf(page)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.number").value(page))
+                    .andExpect(jsonPath("$.content.length()").value(1))
+                    .andExpect(jsonPath("$.totalElements").value(2))
+                    .andExpect(jsonPath("$.content[0].artistName").value("Lab Six Fixture Artist"))
+                    .andExpect(jsonPath("$.content[0].title").value(
+                            page == 0 ? "Fixture Album A" : "Fixture Album B"))
+                    .andExpect(jsonPath("$.content[0].trackCount").value(page == 0 ? 2 : 0));
+        }
+    }
+
+    @Test
+    @WithMockUser(authorities = "ROLE_USER")
+    void titleSearchWithNoMatchesReturnsEmptyPage() throws Exception {
+        mockMvc.perform(get("/api/albums")
+                        .param("title", "zzzz-lab6-no-match"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    @WithAnonymousUser
+    void anonymousUserCannotReadAlbumSummaries() throws Exception {
+        mockMvc.perform(get("/api/albums/summaries")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnauthorized());
+    }
 
     @Autowired
     private MockMvc mockMvc;

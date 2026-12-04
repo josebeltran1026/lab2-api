@@ -144,5 +144,12 @@ albums on that page. `totalElements` counts all albums in the catalog.
 | `size` | Sets the maximum albums per page. Defaults to `20`. |
 | `sort` | Use `title`, `albumId`, or `artistId`. Append `,desc` for descending order. |
 
+| `title` | Optional case-insensitive text to match anywhere in an album title. Omit it or leave it blank to browse all albums. |
+
 For example, `/api/albums?page=0&size=50&sort=title` returns the first
 50 albums in ascending title order. With 347 albums, there are 7 pages.
+
+For example, `/api/albums?title=rOcK&page=0&size=5&sort=title` returns
+the first five matching albums in title order. In the local Chinook database,
+`totalElements` is 7 for this search. Page 1 contains the remaining two albums.
+A search with no matches returns an empty `content` array and `totalElements` of 0.

@@ -11,13 +11,15 @@ interface AlbumRepository extends JpaRepository<Album, Integer> {
     Page<Album> findByTitleContainingIgnoreCase(String title, Pageable pageable);
 
     @Query(
-            value = """
+                value = """
                     select new com.gcu.lab2api.album.AlbumSummary(
-                        a.albumId, a.title, ar.name)
+                        a.albumId, a.title, ar.name, count(t.trackId))
                     from Album a
                     join Artist ar on ar.artistId = a.artistId
+                    left join Track t on t.albumId = a.albumId
                     where :artistName = ''
                        or locate(lower(:artistName), lower(ar.name)) > 0
+                    group by a.albumId, a.title, ar.name
                     """,
             countQuery = """
                     select count(a)

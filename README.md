@@ -165,3 +165,10 @@ For example, in the local Chinook database, `GET /api/albums/1` returns
 `artistId: 1` for *For Those About To Rock We Salute You*. The summary
 for that album returns `artistName: "AC/DC"`. Album create and update
 requests continue to use `artistId`.
+
+Use the optional `artistName` parameter to match any part of an artist’s
+name, ignoring case. For example,
+`/api/albums/summaries?artistName=ac%2Fdc&page=0&size=1&sort=albumId`
+returns one AC/DC album per page. In the local Chinook database, both
+pages report `totalElements` of 2. Omit `artistName` to browse all 347
+albums. A search with no matches returns an empty `content` array.

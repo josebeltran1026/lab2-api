@@ -48,15 +48,17 @@ public class AlbumController {
     }
 
     /**
-     * Returns one page of album summaries with artist names.
+     * Returns one page of album summaries, optionally filtered by artist name.
      *
+     * @param artistName optional text to match anywhere in the artist's name
      * @param pageable the requested page number, size, and sort order
-     * @return a page of album summaries
+     * @return the matching album summaries and paging metadata
      */
     @GetMapping("/summaries")
     public Page<AlbumSummary> getAlbumSummaries(
+            @RequestParam(name = "artistName", required = false) String artistName,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        return albumService.getAlbumSummaries(pageable);
+        return albumService.getAlbumSummaries(artistName, pageable);
     }
 
     /**

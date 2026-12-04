@@ -25,8 +25,9 @@ public class AlbumService {
             .map(this::toDto);
     }
 
-    public Page<AlbumSummary> getAlbumSummaries(Pageable pageable) {
-        return albumRepository.findAlbumSummaries(pageable);
+    public Page<AlbumSummary> getAlbumSummaries(String artistName, Pageable pageable) {
+        String filter = artistName == null ? "" : artistName.strip();
+        return albumRepository.findAlbumSummaries(filter, pageable);
     }
 
     public Optional<AlbumDto> getAlbumById(Integer id) {

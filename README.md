@@ -157,9 +157,9 @@ A search with no matches returns an empty `content` array and `totalElements` of
 ## Album summaries
 
 `GET /api/albums/summaries?page=0&size=3&sort=albumId` returns the first
-three album summaries in album ID order. Each summary contains `albumId`,
-`title`, and `artistName`. The database joins each album to its artist
-using `artist_id`. The `totalElements` field counts albums across all pages.
+three album summaries in album ID order. Each summary contains `albumId`, `title`, `artistName`, and `trackCount`. The `trackCount` field counts tracks on one album. For example, album 1
+reports 10 tracks, matching the PostgreSQL result from
+`SELECT COUNT(*) FROM public.track WHERE album_id = 1`.
 
 For example, in the local Chinook database, `GET /api/albums/1` returns
 `artistId: 1` for *For Those About To Rock We Salute You*. The summary

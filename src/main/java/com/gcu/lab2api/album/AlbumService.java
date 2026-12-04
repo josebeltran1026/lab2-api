@@ -25,6 +25,10 @@ public class AlbumService {
             .map(this::toDto);
     }
 
+    public Page<AlbumSummary> getAlbumSummaries(Pageable pageable) {
+        return albumRepository.findAlbumSummaries(pageable);
+    }
+
     public Optional<AlbumDto> getAlbumById(Integer id) {
         return albumRepository.findById(id)
             .map(this::toDto);

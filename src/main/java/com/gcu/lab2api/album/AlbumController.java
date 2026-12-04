@@ -2,6 +2,8 @@ package com.gcu.lab2api.album;
 
 import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,6 +15,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
 @RestController
 @RequestMapping("/api/albums")
@@ -26,13 +32,15 @@ public class AlbumController {
     }
 
     /**
-     * Returns all albums.
+     * Returns one page of albums.
      *
-     * @return a list of all albums
+     * @param pageable the requested page number, size, and sort order
+     * @return the requested albums and paging metadata
      */
     @GetMapping
-    public List<AlbumDto> getAllAlbums() {
-        return albumService.getAllAlbums();
+    public Page<AlbumDto> getAllAlbums(
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+        return albumService.getAllAlbums(pageable);
     }
 
     /**

@@ -143,7 +143,6 @@ albums on that page. `totalElements` counts all albums in the catalog.
 | `page` | Starts at `0`. Use `1` for the second page. |
 | `size` | Sets the maximum albums per page. Defaults to `20`. |
 | `sort` | Use `title`, `albumId`, or `artistId`. Append `,desc` for descending order. |
-
 | `title` | Optional case-insensitive text to match anywhere in an album title. Omit it or leave it blank to browse all albums. |
 
 For example, `/api/albums?page=0&size=50&sort=title` returns the first
@@ -172,3 +171,16 @@ name, ignoring case. For example,
 returns one AC/DC album per page. In the local Chinook database, both
 pages report `totalElements` of 2. Omit `artistName` to browse all 347
 albums. A search with no matches returns an empty `content` array.
+
+### Try the summary query in Swagger UI
+
+1. With the app running locally, open `http://localhost:8080/login` and sign
+   in with a `USER` or `ADMIN` application account. Swagger UI requires sign-in.
+2. Open `http://localhost:8080/swagger-ui/index.html`, expand
+   `GET /api/albums/summaries`, and select **Try it out**.
+3. Enter `ac/dc` in `artistName`, leave `page` at `0`, and change `size`
+   to `1`. Under `sort`, click **Add string item** and enter `albumId`.
+   Click **Execute**.
+4. In the response body, look for `artistName` and `trackCount` inside
+   `content`. For the local Chinook data, the first album is by AC/DC and
+   has 10 tracks. `totalElements` is 2 because two albums match the filter.

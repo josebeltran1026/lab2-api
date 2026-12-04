@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/albums")
@@ -32,15 +34,17 @@ public class AlbumController {
     }
 
     /**
-     * Returns one page of albums.
+     * Returns one page of albums, optionally filtered by title.
      *
+     * @param title optional case-insensitive text to match anywhere in the title
      * @param pageable the requested page number, size, and sort order
-     * @return the requested albums and paging metadata
+     * @return the matching albums and paging metadata
      */
     @GetMapping
     public Page<AlbumDto> getAllAlbums(
+            @RequestParam(name = "title", required = false) String title,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        return albumService.getAllAlbums(pageable);
+        return albumService.getAllAlbums(title, pageable);
     }
 
     /**

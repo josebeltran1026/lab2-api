@@ -16,13 +16,18 @@ public class AlbumService {
         this.albumRepository = albumRepository;
     }
 
-        public Page<AlbumDto> getAllAlbums(Pageable pageable) {
-        return albumRepository.findAll(pageable).map(this::toDto);
+        public Page<AlbumDto> getAllAlbums(String title, Pageable pageable) {
+        if (title == null || title.isBlank()) {
+            return albumRepository.findAll(pageable).map(this::toDto);
+        }
+
+        return albumRepository.findByTitleContainingIgnoreCase(title.strip(), pageable)
+            .map(this::toDto);
     }
 
     public Optional<AlbumDto> getAlbumById(Integer id) {
         return albumRepository.findById(id)
-                .map(this::toDto);
+            .map(this::toDto);
     }
 
     public AlbumDto createAlbum(AlbumDto dto) {

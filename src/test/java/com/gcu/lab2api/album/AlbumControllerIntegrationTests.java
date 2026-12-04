@@ -43,20 +43,6 @@ class AlbumControllerIntegrationTests {
 
     @Test
     @WithMockUser(roles = "USER")
-    void getAlbumByIdReturnsAlbum() throws Exception {
-        Album album = new Album();
-        album.setAlbumId(TEST_ALBUM_ID);
-        album.setTitle("Album for GET by ID");
-        album.setArtistId(1);
-        albumRepository.saveAndFlush(album);
-
-        mockMvc.perform(get("/api/albums/{id}", TEST_ALBUM_ID))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.albumId").value(TEST_ALBUM_ID));
-    }
-
-        @Test
-    @WithMockUser(roles = "USER")
     void getAllAlbumsReturnsDefaultPage() throws Exception {
         int albumCount = Math.toIntExact(albumRepository.count());
 
@@ -67,6 +53,24 @@ class AlbumControllerIntegrationTests {
                 .andExpect(jsonPath("$.number").value(0))
                 .andExpect(jsonPath("$.size").value(20))
                 .andExpect(jsonPath("$.totalElements").value(albumCount));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void filtersAlbumsByPartialTitleIgnoringCase() throws Exception {
+        Album album = new Album();
+        album.setAlbumId(TEST_ALBUM_ID);
+        album.setTitle("Live at LabSixTestHall");
+        album.setArtistId(1);
+        albumRepository.saveAndFlush(album);
+
+        mockMvc.perform(get("/api/albums")
+                        .param("title", "sIxTeSt")
+                        .param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].albumId").value(TEST_ALBUM_ID))
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test
@@ -137,5 +141,19 @@ class AlbumControllerIntegrationTests {
 
         mockMvc.perform(delete("/api/albums/{id}", TEST_ALBUM_ID).with(csrf()))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void getAlbumByIdReturnsAlbum() throws Exception {
+        Album album = new Album();
+        album.setAlbumId(TEST_ALBUM_ID);
+        album.setTitle("Album for GET by ID");
+        album.setArtistId(1);
+        albumRepository.saveAndFlush(album);
+
+        mockMvc.perform(get("/api/albums/{id}", TEST_ALBUM_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.albumId").value(TEST_ALBUM_ID));
     }
 }

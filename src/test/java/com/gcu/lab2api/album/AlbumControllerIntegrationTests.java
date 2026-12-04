@@ -55,11 +55,18 @@ class AlbumControllerIntegrationTests {
                 .andExpect(jsonPath("$.albumId").value(TEST_ALBUM_ID));
     }
 
-    @Test
-    void getAllAlbumsReturnsAlbums() throws Exception {
+        @Test
+    @WithMockUser(roles = "USER")
+    void getAllAlbumsReturnsDefaultPage() throws Exception {
+        int albumCount = Math.toIntExact(albumRepository.count());
+
         mockMvc.perform(get("/api/albums"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(Math.min(albumCount, 20)))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(albumCount));
     }
 
     @Test

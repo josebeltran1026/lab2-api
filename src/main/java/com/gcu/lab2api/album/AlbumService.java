@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class AlbumService {
@@ -14,11 +16,8 @@ public class AlbumService {
         this.albumRepository = albumRepository;
     }
 
-    public List<AlbumDto> getAllAlbums() {
-        return albumRepository.findAll()
-                .stream()
-                .map(this::toDto)
-                .toList();
+        public Page<AlbumDto> getAllAlbums(Pageable pageable) {
+        return albumRepository.findAll(pageable).map(this::toDto);
     }
 
     public Optional<AlbumDto> getAlbumById(Integer id) {

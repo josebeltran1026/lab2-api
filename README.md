@@ -131,3 +131,18 @@ through a pull request and merged into `main`:
 7. `feature/lab4-user-administration`
 8. `feature/lab4-responsive-navigation`
 9. `feature/lab4-bootstrap-password-change`
+
+## Album collection paging
+
+While signed in as a USER or ADMIN, open `GET /api/albums`. The default
+response is page 0 with up to 20 albums. The `content` array holds the
+albums on that page. `totalElements` counts all albums in the catalog.
+
+| Parameter | How to use it |
+| --- | --- |
+| `page` | Starts at `0`. Use `1` for the second page. |
+| `size` | Sets the maximum albums per page. Defaults to `20`. |
+| `sort` | Use `title`, `albumId`, or `artistId`. Append `,desc` for descending order. |
+
+For example, `/api/albums?page=0&size=50&sort=title` returns the first
+50 albums in ascending title order. With 347 albums, there are 7 pages.

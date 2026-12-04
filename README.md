@@ -153,3 +153,15 @@ For example, `/api/albums?title=rOcK&page=0&size=5&sort=title` returns
 the first five matching albums in title order. In the local Chinook database,
 `totalElements` is 7 for this search. Page 1 contains the remaining two albums.
 A search with no matches returns an empty `content` array and `totalElements` of 0.
+
+## Album summaries
+
+`GET /api/albums/summaries?page=0&size=3&sort=albumId` returns the first
+three album summaries in album ID order. Each summary contains `albumId`,
+`title`, and `artistName`. The database joins each album to its artist
+using `artist_id`. The `totalElements` field counts albums across all pages.
+
+For example, in the local Chinook database, `GET /api/albums/1` returns
+`artistId: 1` for *For Those About To Rock We Salute You*. The summary
+for that album returns `artistName: "AC/DC"`. Album create and update
+requests continue to use `artistId`.
